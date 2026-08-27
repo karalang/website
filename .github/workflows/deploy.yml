@@ -44,9 +44,25 @@ jobs:
       - name: Build the book into public/book
         run: mdbook build kara/docs/book -d "$GITHUB_WORKSPACE/public/book"
 
+      # The book and the demos are static HTML that Astro copies verbatim, so
+      # the head config in astro.config.mjs never reaches them. Patch the beacon
+      # in here instead — after the book render, before the Astro build that
+      # copies public/ into dist/. A no-op when the variable is unset.
+      - name: Inject the analytics beacon into static pages
+        run: node scripts/inject-analytics.mjs
+        env:
+          CLOUDFLARE_ANALYTICS_TOKEN: ${{ vars.CLOUDFLARE_ANALYTICS_TOKEN }}
+
       - uses: withastro/action@v3
         with:
           node-version: 22
+        # Repository *variables*, not secrets: both strings are served to every
+        # visitor in the page source. Set them under
+        # Settings -> Secrets and variables -> Actions -> Variables. Unset is a
+        # supported state — the tags are simply omitted.
+        env:
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          CLOUDFLARE_ANALYTICS_TOKEN: ${{ vars.CLOUDFLARE_ANALYTICS_TOKEN }}
 
   deploy:
     needs: build
