@@ -38,10 +38,10 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
 		colored functions, no threads, pools, or locks to manage by hand.
 	</Card>
 	<Card title="Ownership without lifetimes" icon="padlock">
-		Memory safety with no `'a` annotations. Parameter modes — owned, `ref`,
-		`mut ref` — are declared at the signature; borrows are inferred by source
-		pinning, and reference counting is inserted only as a last resort, never
-		silently.
+		Memory safety with no `'a` annotations. Parameters borrow by default,
+		`own T` takes ownership and `mut ref T` writes; a returned reference's
+		source is inferred from the signature. Shared ownership is opt-in and
+		visible: `shared struct` and `shared enum` are reference-counted.
 	</Card>
 	<Card title="Every decision as JSON" icon="list-format">
 		Effects, ownership, concurrency, and costs are all queryable — `karac
@@ -50,28 +50,20 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
 		humans alike.
 	</Card>
 	<Card title="Effects, not async" icon="random">
-		Eight built-in effect verbs describe what each function does to the
+		Seven built-in effect verbs describe what each function does to the
 		world. The compiler reads them to schedule blocking I/O off the runtime
 		threads and to keep output deterministic by contract.
-	</Card>
-	<Card title="Data layout separation" icon="database">
-		Logical structure stays clean; physical memory layout is a separate,
-		opt-in `layout` block — group hot fields for cache locality and SoA
-		without touching your types.
 	</Card>
 	<Card title="Standard library at v1" icon="server">
 		In-tree HTTP/1.1, TLS, and WebSocket with blocking-style I/O and no
 		function coloring — no third-party runtime, the effect scheduler moves
 		blocking work off the par-runtime threads.
 	</Card>
-	<Card title="Idle-connection density" icon="analytics">
-		**2M idle WebSocket-over-TLS connections in one process at ~12.1
-		KB/conn — 2.3× denser than Rust**, 0 failures, reproducible on an
-		r8g.4xlarge. The densest of seven runtimes benchmarked.
-	</Card>
 	<Card title="Native via LLVM" icon="seti:c">
-		Ahead-of-time compilation to native machine code, benchmarked at parity
-		with C and Rust — overflow-checked by default, with C-sized binaries.
+		Ahead-of-time compilation to native code through LLVM 22, overflow-checked
+		by default. Across 444 single-file algorithm programs the median run time
+		is 1.00× overflow-checked Rust and 1.15× C, with binaries of ~67–296 KiB.
+		**[The benchmarks and their caveats →](https://github.com/karalang/kara-katas#readme)**
 	</Card>
 	<Card title="Additive interop (FFI)" icon="puzzle">
 		Adopt without rewriting: call C directly with `unsafe extern` blocks, or

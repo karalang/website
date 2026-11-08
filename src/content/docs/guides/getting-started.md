@@ -5,13 +5,17 @@ description: Install the Kāra toolchain and run your first program.
 
 ## Install a prebuilt binary
 
-Development-preview builds of `karac` are published on the
-[releases page](https://github.com/karalang/kara/releases). Each release
+Beta builds of `karac` (0.8.x) are published on the
+[releases page](https://github.com/karalang/kara/releases); pick the newest
+`v0.8.x`, since a beta is a prerelease and is not marked "latest". Each release
 carries self-contained bundles (no LLVM or Rust required on your machine) for:
 
 - Linux x86_64 (`x86_64-linux`)
 - Linux ARM64 (`aarch64-linux`)
 - macOS Apple silicon (`aarch64-macos`)
+
+The Linux builds need glibc 2.35 or newer (Ubuntu 22.04, Debian 12 and later).
+Windows, Intel macOS and older distros build from source.
 
 Download the newest tarball for your platform, then:
 
@@ -34,17 +38,18 @@ xattr -dr com.apple.quarantine karac-<version>-<platform>
 
 `karac run` (JIT) works out of the box. `karac build` (native binaries)
 additionally needs a C linker — `build-essential` on Debian/Ubuntu, Xcode
-Command Line Tools on macOS. WebAssembly targets (`--target=wasm_*`) are not
-bundled in the preview; build from source for those.
+Command Line Tools on macOS. WebAssembly targets (`--target=wasm_wasi` /
+`wasm_browser`) also need a wasm linker: the `rust-lld` of any rustup toolchain,
+or LLVM's `wasm-ld` 20 or newer.
 
-These are pre-v1 preview builds: expect breakage, and report issues with the
+These are pre-1.0 beta builds: expect breakage, and report issues with the
 exact `karac --version` string — its `+g<sha>` suffix pins the commit the
 binary was built from.
 
 ## Build from source
 
 Alternatively, build `karac` yourself. You'll need a
-[Rust toolchain](https://rustup.rs) and, for native compilation, LLVM 18.
+[Rust toolchain](https://rustup.rs) and, for native compilation, LLVM 22.
 
 ```sh
 git clone https://github.com/karalang/kara
