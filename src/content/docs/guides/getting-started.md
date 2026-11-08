@@ -38,8 +38,8 @@ xattr -dr com.apple.quarantine karac-<version>-<platform>
 
 `karac run` (JIT) works out of the box. `karac build` (native binaries)
 additionally needs a C linker — `build-essential` on Debian/Ubuntu, Xcode
-Command Line Tools on macOS. WebAssembly targets (`--target=wasm_wasi` /
-`wasm_browser`) also need a wasm linker: the `rust-lld` of any rustup toolchain,
+Command Line Tools on macOS. The WebAssembly target (`--target=wasm_wasi`) also
+needs a wasm linker: the `rust-lld` of any rustup toolchain,
 or LLVM's `wasm-ld` 20 or newer.
 
 These are pre-1.0 beta builds: expect breakage, and report issues with the
