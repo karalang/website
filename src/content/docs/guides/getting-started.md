@@ -110,7 +110,7 @@ karac build hello.kara
 
 ## Next steps
 
-Full language documentation is in progress. Until then:
+Continue with the [Kāra Book](/book/), which follows the compiler’s main branch. For the released compiler, use the installation instructions above.
 
 - Browse the [Kāra repository](https://github.com/karalang/kara)
 - See real programs and benchmarks in [kara-katas](https://github.com/karalang/kara-katas)
