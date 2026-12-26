@@ -60,7 +60,15 @@ binary was built from.
 ## Build from source
 
 Alternatively, build `karac` yourself. You'll need a
-[Rust toolchain](https://rustup.rs) and, for native compilation, LLVM 22.
+[Rust toolchain](https://rustup.rs) and, when building current `main` with
+native support, LLVM 23. On Debian/Ubuntu use
+`llvm-23 llvm-23-dev libzstd-dev zlib1g-dev libxml2-dev` from [apt.llvm.org](https://apt.llvm.org), or the repository's
+`scripts/ci-install-llvm23.sh`; on macOS use `brew install llvm@23`.
+The dynamic LLVM build below does not require libPolly; Linux static LLVM
+builds additionally need `libpolly-23-dev`. Set
+`LLVM_SYS_231_PREFIX` to `$(llvm-config-23 --prefix)` or
+`$(brew --prefix llvm@23)` if LLVM is not detected. For a tagged release,
+follow that tag's README for its required LLVM version.
 
 ```sh
 git clone https://github.com/karalang/kara

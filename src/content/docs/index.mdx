@@ -62,9 +62,11 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
 		blocking work off the par-runtime threads.
 	</Card>
 	<Card title="Native via LLVM" icon="seti:c">
-		Ahead-of-time compilation to native code through LLVM 22, overflow-checked
-		by default. Across 444 single-file algorithm programs the median run time
-		is 1.00× overflow-checked Rust and 1.15× C, with binaries of ~67–296 KiB.
+		Ahead-of-time compilation to native code through LLVM 23 on current main,
+		with overflow checks by default. In the historical November 9, 2026 M5 Pro
+		benchmark feed (744 paired sequential algorithm programs across multiple
+		compiler builds), the median run time was 1.00× overflow-checked Rust and
+		1.17× C. These are kernel benchmarks, not a measurement of the next release.
 		**[The benchmarks and their caveats →](https://github.com/karalang/kara-katas#readme)**
 	</Card>
 	<Card title="Additive interop (FFI)" icon="puzzle">
