@@ -70,10 +70,10 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
 		**[The benchmarks and their caveats →](https://github.com/karalang/kara-katas#readme)**
 	</Card>
 	<Card title="Additive interop (FFI)" icon="puzzle">
-		Adopt without rewriting: call C directly with `unsafe extern` blocks, or
-		export a Kāra kernel as a `.a`/`.so` with a **generated C header** — the
-		runtime rides along, so C and Rust hosts link it with no Kāra toolchain
-		installed. **[The FFI guide →](/guides/ffi/)**
+		Adopt without rewriting: call existing C libraries directly with
+		`unsafe extern "C"` declarations. Exporting Kāra kernels as libraries
+		for C or Rust hosts is planned after 0.8.
+		**[The FFI guide →](/guides/ffi/)**
 	</Card>
 	<Card title="WebAssembly" icon="seti:wasm">
 		Compile to `wasm32-wasip1` from the same source — arithmetic,
