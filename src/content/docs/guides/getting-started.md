@@ -17,25 +17,51 @@ carries self-contained bundles (no LLVM or Rust required on your machine) for:
 The Linux builds need glibc 2.35 or newer (Ubuntu 22.04, Debian 12 and later).
 Windows, Intel macOS and older distros build from source.
 
-Paste this into a terminal. It picks your platform, downloads the release,
-checks its SHA-256, unpacks it and puts `karac` on your `PATH`:
+Paste this into a terminal in a fresh directory. It picks your platform, verifies
+the download and compiler version, and puts `karac` on your `PATH` only after
+all checks succeed:
 
 ```sh
-V=0.8.1
-case "$(uname -s)-$(uname -m)" in
-  Darwin-arm64)  P=aarch64-macos ;;
-  Linux-x86_64)  P=x86_64-linux ;;
-  Linux-aarch64) P=aarch64-linux ;;
-  *) P=unsupported; echo "No prebuilt karac for $(uname -sm); build from source (below)." ;;
-esac
-T=karac-$V-$P
-curl -fLO "https://github.com/karalang/kara/releases/download/v$V/$T.tar.gz" &&
-curl -fLO "https://github.com/karalang/kara/releases/download/v$V/$T.tar.gz.sha256" &&
-{ sha256sum -c "$T.tar.gz.sha256" 2>/dev/null || shasum -a 256 -c "$T.tar.gz.sha256"; } &&
-tar xzf "$T.tar.gz" &&
-{ [ "$P" != aarch64-macos ] || xattr -dr com.apple.quarantine "$T"; } &&
-export PATH="$PWD/$T/bin:$PATH" &&
-karac --version
+kara_install() {
+  V=0.8.1
+  case "$(uname -s)-$(uname -m)" in
+    Darwin-arm64)  P=aarch64-macos ;;
+    Linux-x86_64)  P=x86_64-linux ;;
+    Linux-aarch64) P=aarch64-linux ;;
+    *) printf '%s\n' 'No prebuilt karac for this platform; build from source.' >&2; return 1 ;;
+  esac
+  T=karac-$V-$P
+  U=https://github.com/karalang/kara/releases/download/v$V
+  if [ -e "$T" ] || [ -L "$T" ]; then
+    printf '%s\n' "$T already exists; choose a fresh directory." >&2
+    return 1
+  fi
+  (
+    dest=$PWD
+    work=$(mktemp -d "$dest/.karac-install.XXXXXX") || exit 1
+    trap 'rm -rf "$work"' 0
+    cd "$work" || exit 1
+    curl -fLO "$U/$T.tar.gz" || exit 1
+    curl -fLO "$U/$T.tar.gz.sha256" || exit 1
+    case "$P" in
+      aarch64-macos) shasum -a 256 -c "$T.tar.gz.sha256" || exit 1 ;;
+      *) sha256sum -c "$T.tar.gz.sha256" || exit 1 ;;
+    esac
+    tar xzf "$T.tar.gz" || exit 1
+    if [ "$P" = aarch64-macos ]; then
+      xattr -dr com.apple.quarantine "$T" || exit 1
+    fi
+    actual=$("./$T/bin/karac" --version) || exit 1
+    case "$actual" in
+      "karac $V"|"karac $V"+g*) ;;
+      *) printf 'Unexpected compiler version: %s\n' "$actual" >&2; exit 1 ;;
+    esac
+    mv "$T" "$dest/$T" || exit 1
+    printf '%s\n' "$actual"
+  ) || return 1
+  export PATH="$PWD/$T/bin:$PATH"
+}
+kara_install
 ```
 
 It should print `karac 0.8.1+g…`. On macOS, the `xattr` line clears the
