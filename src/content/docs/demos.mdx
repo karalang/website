@@ -36,9 +36,10 @@ it, without giving it anything of your own first.
   Veil's is a fabricated account page — the exact thing people reach for a
   redactor to publish.
 - All pixel kernels live in a single `.kara` source per app, compiled with
-  `karac build --target=wasm_browser`; the browser only decodes and
-  re-encodes the image files. The wasm weighs ~100 KB (Prism) and ~52 KB
-  (Veil).
+  `karac build --target=wasm_browser` using the pre-0.8 compiler; the
+  browser target is not yet available in 0.8. The browser only decodes
+  and re-encodes the image files. The wasm weighs ~100 KB (Prism) and
+  ~52 KB (Veil).
 - Prism's multicore build is Kāra's `TaskGroup` fan-out compiled to Web
   Workers, with `Vector[f64, 2]` SIMD in the Lanczos inner loop — a 12 MP
   resize drops from ~1.1 s single-threaded scalar to ~285 ms. The same
