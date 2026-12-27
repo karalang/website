@@ -1,83 +1,59 @@
 ---
 title: FFI & Interop
-description: Call C from Kāra, and build Kāra libraries that C and Rust link like any other.
+description: Call existing C libraries from Kāra through the shipped C FFI.
 ---
 
-Kāra is designed to be **additive**: drop it into an existing codebase rather
-than replace one. That means the C boundary works in both directions.
+Kāra is designed to be **additive**: use the C libraries you already depend
+on rather than rewrite them. In 0.8, the supported direction is calling C
+from Kāra; exporting Kāra libraries to C or Rust hosts is deferred.
 
 ## Calling C from Kāra
 
-Declare foreign functions in an `unsafe extern "C"` block and call them inside
-`unsafe`:
+Declare foreign functions in an `unsafe extern "C"` block, then use them as
+ordinary calls:
 
-```
+```kara
 /// # Safety
-/// `sqrt` is pure math from libm; `strlen` reads only the NUL-terminated
-/// bytes behind the pointer, which `c"..."` literals guarantee.
+/// abs is called with a value whose absolute value fits in i32;
+/// strlen reads the NUL-terminated bytes of a C string literal.
 unsafe extern "C" {
-    fn sqrt(x: f64) -> f64;
+    fn abs(x: i32) -> i32;
     fn strlen(s: *const u8) -> usize;
 }
 
 fn main() {
-    // Safety: finite input; sqrt has no preconditions.
-    let root = unsafe { sqrt(2.0) };
-    println(root);                        // 1.4142135623730951
+    println(abs(-42));                    // 42
     let msg = c"hello from C land";
-    // Safety: msg is a static NUL-terminated literal.
-    let n = unsafe { strlen(msg.as_ptr()) };
-    println(n as i64);                    // 17
+    println(strlen(msg.as_ptr()) as i64);  // 17
 }
 ```
 
-This runs identically under `karac run` (the JIT resolves symbols in-process)
-and `karac build` (the binary links them from libc/libm). The essentials:
+This example works under `karac run` (the JIT resolves symbols in-process)
+and `karac build` (the binary links them from libc). The essentials:
 
-- **`unsafe` is explicit, twice** — the extern block and every call site. The
-  compiler can't verify foreign code, so each carries a `# Safety` /
-  `// Safety:` comment stating the trust contract; a lint warns when missing.
-- **C strings cross as `*const u8`** — a `c"..."` literal (`ref CStr`,
-  NUL-terminated, zero-copy) hands C a pointer via `.as_ptr()`.
-- **Effects still apply** — an extern fn that touches the world declares it,
-  e.g. `fn puts(s: *const u8) -> i32 with writes(Console);`. Foreign code
-  doesn't dodge the effect system.
+- **The declaration block is unsafe.** The compiler can't verify foreign
+  code, so document the trust contract with a `# Safety` comment on the block.
+  The calls themselves do not require a separate unsafe block.
+- **C strings cross as `*const u8`.** A `c"..."` literal is a NUL-terminated
+  `ref CStr`; hand its pointer to C via `.as_ptr()`.
+- **Effects still apply.** Declare known effects at the boundary, for example
+  `fn puts(s: *const u8) -> i32 with writes(Console);`. Foreign code
+  does not bypass the effect system.
 
-## Building a Kāra library for C or Rust
+For a non-system-default library, specify the link dependency in the
+package's `kara.toml`. The compiler repository's
+[zlib example](https://github.com/karalang/kara/tree/main/examples/interop-zlib)
+uses `[link]` with `libs = ["z"]` to call the system's compression library.
 
-The other direction: write a kernel in Kāra, export it with `pub extern "C"
-fn`, and build a linkable artifact with a generated header —
+## Exporting a Kāra library (after 0.8)
 
-```
-pub extern "C" fn fib(n: i64) -> i64 {
-    if n < 2 { return n; }
-    let mut a = 0;
-    let mut b = 1;
-    let mut i = 2;
-    while i <= n {
-        let c = a + b;
-        a = b;
-        b = c;
-        i = i + 1;
-    }
-    b
-}
-```
-
-```sh
-karac build kernel.kara --crate-type staticlib   # libkernel.a + libkernel.h
-karac build kernel.kara --crate-type cdylib      # libkernel.so + libkernel.h
-```
-
-The `.a` is thick — it bundles the Kāra runtime, so a C program links it and
-runs with **no Kāra toolchain installed**. `#[repr(C)]` structs cross the
-boundary by value, and the generated header carries the exact signatures.
+The reverse direction — building a Kāra kernel as a static or shared library
+for a C or Rust host — is planned, not supported by the 0.8 compiler.
+Bodied C exports and `--crate-type staticlib` / `--crate-type cdylib` are not
+available there. This does not prevent calling C from Kāra or using ordinary
+Kāra packages.
 
 ## The full walkthrough
 
-The Kāra Book chapter
-[FFI and Interop: Kāra as a Library](/book/ch18-interop.html) takes one kernel
-from `.kara` source into both a C host and a Rust host side by side — layout
-rules, ownership across the boundary, effects at the boundary, and the runtime
-lifecycle calls. The worked example lives in the compiler repo under
-[`examples/interop/`](https://github.com/karalang/kara/tree/main/examples/interop).
+The Kāra Book chapter [FFI and Interop](/book/ch18-interop.html) explains
+the supported C-import boundary and the planned library-export design.
